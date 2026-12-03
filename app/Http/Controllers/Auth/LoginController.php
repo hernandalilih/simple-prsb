@@ -23,14 +23,19 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/dashboard');
+            $roles = Auth::user()->roles;
+
+            if ($roles->count() === 1) {
+                return redirect()->route($roles->first()->slug . '.dashboard');
+            }
+
+            return redirect()->route('dashboard.choose');
         }
 
         return back()->withErrors([
             'email' => 'Email atau password tidak sesuai',
-        ])-> onlyInput('email');
+        ])->onlyInput('email');
     }
-
     public function logout(Request $request)
     {
         Auth::logout();

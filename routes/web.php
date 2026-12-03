@@ -47,6 +47,11 @@ Route::middleware('auth')->group(function () {
         return view('kapus.dashboard');
     })->middleware('role:kapus')
       ->name('kapus.dashboard');
+    
+    // Pilihan dashboard untuk pengguna multi-role
+    Route::get('/pilih-dashboard', function () {
+        return view('auth.choose-dashboard');
+    })->name('dashboard.choose');
 
 });
 
