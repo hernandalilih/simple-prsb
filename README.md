@@ -115,8 +115,8 @@ simple-prsb/
 ├── README.md
 ├── AGENTS.md
 └── CLAUDE.md
-## Catatan
 
+## Catatan
 - Sesuaikan konfigurasi `.env` dengan database lokal.
 - Jangan mengunggah file `.env` ke repository.
 - Pastikan dependencies sudah terpasang sebelum menjalankan aplikasi.
