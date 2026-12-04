@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Dashboard Sivitas | SIMPLE-PRSB</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,140 +24,183 @@
         'revisi'        => 'Perlu revisi',
         'terverifikasi' => 'Terverifikasi',
     ];
-
-    $kategoriLabel = [
-        'jurnal'   => 'Jurnal Internasional',
-        'buku_bab' => 'Buku/Bab Internasional',
-    ];
 @endphp
 
 <div class="app">
 
+    {{-- Sidebar (desktop) / bottom bar (mobile) --}}
     <aside class="sidebar">
         <a href="{{ route('sivitas.dashboard') }}" class="brand">
             <img src="{{ asset('assets/images/logo-prsb.png') }}" alt="Logo PRSB">
             <span>SIMPLE-PRSB</span>
         </a>
 
-        <nav class="menu">
-            <a href="{{ route('sivitas.dashboard') }}" class="menu-item active">
+        <nav class="menu" aria-label="Menu utama">
+            <a href="{{ route('sivitas.dashboard') }}" class="menu-item active" aria-current="page">
                 <i class="bi bi-grid"></i><span>Dashboard</span>
             </a>
             <a href="#" class="menu-item">
-                <i class="bi bi-journal-text"></i><span>Publikasi</span>
+                <i class="bi bi-file-earmark-text"></i><span>Laporan Saya</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-plus-circle"></i><span>Buat Laporan</span>
             </a>
             <a href="#" class="menu-item">
                 <i class="bi bi-person"></i><span>Profil</span>
             </a>
+
+            <div class="menu-bottom">
+                @if ($user->roles->count() > 1)
+                    <a href="{{ route('dashboard.choose') }}" class="menu-item">
+                        <i class="bi bi-arrow-left-right"></i><span>Ganti Peran</span>
+                    </a>
+                @endif
+
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="menu-item">
+                        <i class="bi bi-box-arrow-left"></i><span>Keluar</span>
+                    </button>
+                </form>
+            </div>
         </nav>
-
-        <div class="sidebar-bottom">
-            @if ($user->roles->count() > 1)
-                <a href="{{ route('dashboard.choose') }}" class="menu-item">
-                    <i class="bi bi-arrow-left-right"></i><span>Ganti Peran</span>
-                </a>
-            @endif
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="menu-item">
-                    <i class="bi bi-box-arrow-left"></i><span>Keluar</span>
-                </button>
-            </form>
-        </div>
     </aside>
 
     <main class="content">
 
-        <header class="page-head">
-            <div>
-                <p class="date">{{ $tanggal }}</p>
+        {{-- Banner: sapaan + ringkasan + satu tombol aksi --}}
+        <section class="hero">
+            <div class="hero-body">
+                <p class="hero-label">{{ $tanggal }}</p>
                 <h1>Halo, {{ $nama }}</h1>
-                <p class="sub">
+                <p class="hero-text">
                     @if ($stats['revisi'] > 0)
-                        Ada <strong>{{ $stats['revisi'] }}</strong> publikasi yang perlu direvisi.
+                        Ada <strong>{{ $stats['revisi'] }}</strong> laporan yang perlu direvisi.
                     @else
-                        Tidak ada publikasi yang perlu direvisi.
+                        Tidak ada laporan yang perlu direvisi.
                     @endif
                 </p>
             </div>
 
-            <a href="#" class="btn-primary">
-                <i class="bi bi-plus-lg"></i><span>Tambah Publikasi</span>
+            <a href="#" class="btn-accent">
+                <i class="bi bi-plus-lg"></i><span>Buat Laporan</span>
             </a>
-        </header>
+        </section>
 
-        {{-- Status laporan --}}
+        {{-- Status (semua kategori) --}}
         <section class="stats" aria-label="Status laporan">
             <div class="stat">
-                <span class="stat-icon gray"><i class="bi bi-pencil"></i></span>
+                <span class="tile gray"><i class="bi bi-pencil"></i></span>
                 <div><strong>{{ $stats['draft'] }}</strong><small>Draft</small></div>
             </div>
             <div class="stat">
-                <span class="stat-icon blue"><i class="bi bi-clock"></i></span>
+                <span class="tile blue"><i class="bi bi-clock"></i></span>
                 <div><strong>{{ $stats['menunggu'] }}</strong><small>Menunggu verifikasi</small></div>
             </div>
             <div class="stat {{ $stats['revisi'] > 0 ? 'stat-alert' : '' }}">
-                <span class="stat-icon amber"><i class="bi bi-exclamation-circle"></i></span>
+                <span class="tile amber"><i class="bi bi-exclamation-circle"></i></span>
                 <div><strong>{{ $stats['revisi'] }}</strong><small>Perlu revisi</small></div>
             </div>
             <div class="stat">
-                <span class="stat-icon green"><i class="bi bi-check-circle"></i></span>
+                <span class="tile green"><i class="bi bi-check-circle"></i></span>
                 <div><strong>{{ $stats['terverifikasi'] }}</strong><small>Terverifikasi</small></div>
             </div>
         </section>
 
-        {{-- Kategori laporan --}}
-        <h2 class="section-title">Kategori laporan</h2>
-        <section class="categories">
-            <a href="#" class="category">
-                <span class="stat-icon indigo"><i class="bi bi-journal-text"></i></span>
-                <div>
-                    <strong>{{ $perKategori['jurnal'] + $perKategori['buku_bab'] }}</strong>
-                    <small>
-                        Publikasi &middot;
-                        {{ $perKategori['jurnal'] }} Jurnal,
-                        {{ $perKategori['buku_bab'] }} Buku/Bab
-                    </small>
-                </div>
-                <i class="bi bi-chevron-right category-arrow" aria-hidden="true"></i>
-            </a>
+        {{-- Capaian SKP --}}
+        <section class="card">
+            <h2 class="section-title">Capaian SKP</h2>
+
+            <div class="capaian" aria-label="Capaian SKP">
+                @foreach ($capaian as $c)
+                    @php
+                        $target   = $c['target'];
+                        $persen   = $target > 0 ? min(100, round($c['capaian'] / $target * 100)) : 0;
+                        $risk     = \Illuminate\Support\Str::slug($c['resiko']);
+                        $proyeksi = collect($c['proyeksi'] ?? [])->filter(fn ($v) => $v > 0);
+                        $projText = $proyeksi->count() > 1
+                            ? $proyeksi->map(fn ($v, $k) => "$k $v")->implode(' · ')
+                            : $proyeksi->sum();
+                    @endphp
+
+                    <div class="cap risk-{{ $risk }}">
+                        <div class="cap-top">
+                            <span class="cap-code">{{ $c['kode'] }}</span>
+                            <span class="risk-badge">{{ $c['resiko'] }}</span>
+                        </div>
+                        <p class="cap-name" title="{{ $c['nama'] }}">{{ $c['nama'] }}</p>
+
+                        <strong>{{ $c['capaian'] }}<span>/{{ $target }}</span></strong>
+                        <div class="cap-bar" role="progressbar" aria-valuenow="{{ $persen }}" aria-valuemin="0" aria-valuemax="100">
+                            <span style="width: {{ $persen }}%"></span>
+                        </div>
+
+                        @if ($proyeksi->isNotEmpty())
+                            <p class="cap-proj"><i class="bi bi-hourglass-split"></i>Proyeksi: <b>{{ $projText }}</b></p>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
         </section>
 
-        {{-- Publikasi terbaru --}}
-        <section class="panel">
-            <h2 class="section-title">Publikasi terbaru</h2>
+        {{-- Kategori laporan: pintu masuk ke tiap jenis laporan --}}
+        <section class="card">
+            <h2 class="section-title">Kategori laporan</h2>
 
-            @if ($publikasiTerbaru->isEmpty())
-                <p class="empty">Belum ada publikasi.</p>
+            <div class="kategori">
+                @foreach ($kategoriCards as $k)
+                    <a href="#" class="kat">
+                        <span class="tile indigo small"><i class="bi {{ $k['icon'] }}"></i></span>
+                        <div>
+                            <strong>{{ $k['label'] }}</strong>
+                            <small>{{ $k['rincian'] ?: 'Belum ada laporan' }}</small>
+                        </div>
+                        <span class="kat-count">{{ $k['jumlah'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+
+        {{-- Laporan terbaru --}}
+        <section class="card">
+            <div class="panel-head">
+                <h2 class="section-title">Laporan terbaru</h2>
+                <a href="#" class="link-more">Lihat semua ({{ $totalLaporan }})</a>
+            </div>
+
+            {{-- Filter kategori: tampil setelah ada lebih dari 1 kategori --}}
+            @if (count($kategoriLaporan) > 1)
+                <nav class="chips" aria-label="Filter kategori">
+                    <a href="{{ request()->url() }}" class="chip {{ $kategoriAktif ? '' : 'active' }}">Semua</a>
+                    @foreach ($kategoriLaporan as $key => $k)
+                        <a href="{{ request()->url() }}?kategori={{ $key }}" class="chip {{ $kategoriAktif === $key ? 'active' : '' }}">{{ $k['label'] }}</a>
+                    @endforeach
+                </nav>
+            @endif
+
+            @if ($laporanTerbaru->isEmpty())
+                <p class="empty">Belum ada laporan. Klik “Buat Laporan” untuk memulai.</p>
             @else
-                <div class="table-wrap">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Judul</th>
-                                <th>Kategori</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($publikasiTerbaru as $p)
-                                <tr>
-                                    <td class="cell-title">
-                                        <strong>{{ $p->judul }}</strong>
-                                        <small>{{ $p->publisher }} &middot; {{ $p->tanggal->translatedFormat('j M Y') }}</small>
-                                    </td>
-                                    <td>{{ $kategoriLabel[$p->kategori] ?? $p->kategori }}</td>
-                                    <td>
-                                        <span class="badge badge-{{ $p->status }}">
-                                            {{ $statusLabel[$p->status] ?? $p->status }}
-                                        </span>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                <ul class="list">
+                    @foreach ($laporanTerbaru as $p)
+                        <li class="item">
+                            <span class="tile indigo small">
+                                <i class="bi {{ $kategoriLaporan[$p->kategori]['icon'] ?? 'bi-file-earmark-text' }}"></i>
+                            </span>
+                            <div class="item-main">
+                                <strong>{{ $p->judul }}</strong>
+                                <small>
+                                    {{ $p->jenis }}
+                                    @if ($p->keterangan) &middot; {{ $p->keterangan }} @endif
+                                    &middot; {{ $p->tanggal->translatedFormat('j M Y') }}
+                                </small>
+                            </div>
+                            <span class="badge badge-{{ $p->status }}">
+                                {{ $statusLabel[$p->status] ?? $p->status }}
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
             @endif
         </section>
 
