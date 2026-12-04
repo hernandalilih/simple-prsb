@@ -22,7 +22,9 @@ class UserSeeder extends Seeder
 
         $user->assignRole([
             'sivitas',
+            'pme',
             'verifikator',
+            'kapus',
         ]);
     }
 }

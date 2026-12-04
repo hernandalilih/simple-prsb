@@ -1,8 +1,8 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Sivitas\DashboardController as SivitasDashboardController;
 
 // Halaman login
 Route::get('/login', [LoginController::class, 'showLoginForm'])
@@ -25,10 +25,9 @@ Route::middleware('auth')->group(function () {
     })->name('dashboard');
 
     // Dashboard Sivitas
-    Route::get('/sivitas/dashboard', function () {
-        return view('sivitas.dashboard');
-    })->middleware('role:sivitas')
-      ->name('sivitas.dashboard');
+    Route::get('/sivitas/dashboard', SivitasDashboardController::class)
+        ->middleware('role:sivitas')
+        ->name('sivitas.dashboard');
 
     // Dashboard PME
     Route::get('/pme/dashboard', function () {
@@ -47,7 +46,7 @@ Route::middleware('auth')->group(function () {
         return view('kapus.dashboard');
     })->middleware('role:kapus')
       ->name('kapus.dashboard');
-    
+
     // Pilihan dashboard untuk pengguna multi-role
     Route::get('/pilih-dashboard', function () {
         return view('auth.choose-dashboard');

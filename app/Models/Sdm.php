@@ -32,7 +32,7 @@ class Sdm extends Model
         'bidang_penelitian',
         'email',
         'scopus',
-        'google_schoolar',
+        'google_scholar',
         'no_handphone',
         'link_foto',
         'homebase_penugasan',

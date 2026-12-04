@@ -26,7 +26,7 @@
 
         <div class="login-container">
 
-            {{-- ===== PANEL KIRI: BRANDING ===== --}}
+            {{-- panel kiri branding --}}
             <section class="login-banner">
 
                 <span class="shape shape-1" aria-hidden="true"></span>
@@ -42,20 +42,20 @@
                     >
 
                     <h1>
-                        Sistem Informasi &amp; Pelaporan
-                        <span>PRSB (SIMPLE-PRSB)</span>
+                        Sistem Informasi &amp; Pelaporan PRSB
+                        <span>(SIMPLE-PRSB)</span>
                     </h1>
 
                 </div>
             </section>
 
-            {{-- ===== PANEL KANAN: FORM LOGIN ===== --}}
+            {{-- panel kanan form login --}}
             <section class="login-form-section">
                 <div class="login-form-container">
 
                     <header class="form-heading">
                         <h2>Selamat Datang Kembali</h2>
-                        <p>Silakan masuk menggunakan akun organisasi Anda.</p>
+                        <p>Silakan masuk menggunakan akun yang terdaftar.</p>
                     </header>
 
                     <form action="{{ route('login.process') }}" method="POST">

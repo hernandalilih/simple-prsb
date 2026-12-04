@@ -24,12 +24,24 @@
 <body>
 
     @php
-        // Ikon per role. Ganti kuncinya sesuai slug role di database Anda.
+        // Ikon per role (kunci = slug di tabel roles)
         $roleIcons = [
-            'admin'   => 'bi-shield-check',
-            'pengurus' => 'bi-people',
-            'anggota' => 'bi-person-badge',
+            'sivitas'     => 'bi-person-badge',
+            'pme'         => 'bi-bar-chart-line',
+            'verifikator' => 'bi-patch-check',
+            'kapus'       => 'bi-building',
         ];
+
+        // Nama user diambil dari tabel SDM
+        $sdm = auth()->user()->sdm;
+
+        $namaLengkap = $sdm
+            ? trim(
+                ($sdm->gelar_depan ? $sdm->gelar_depan . ' ' : '')
+                . $sdm->nama_pegawai
+                . ($sdm->gelar_belakang ? ', ' . $sdm->gelar_belakang : '')
+            )
+            : 'Pengguna';
     @endphp
 
     <main class="login-wrapper">
@@ -64,7 +76,7 @@
                 <div class="login-form-container">
 
                     <header class="form-heading">
-                        <h2>Halo, {{ auth()->user()->name }}</h2>
+                        <h2>Halo, {{ $namaLengkap }}</h2>
                         <p>Pilih dashboard sesuai peran yang ingin Anda gunakan.</p>
                     </header>
 
@@ -77,7 +89,7 @@
 
                                 <span class="role-info">
                                     <strong>Dashboard {{ $role->name }}</strong>
-                                    <small>Masuk sebagai {{ $role->name }}</small>
+                                    <small>{{ $role->description ?: 'Masuk sebagai ' . $role->name }}</small>
                                 </span>
 
                                 <i class="bi bi-arrow-right role-arrow" aria-hidden="true"></i>
